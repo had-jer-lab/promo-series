@@ -39,3 +39,4 @@ DATABASES = {
 STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 TIME_ZONE = 'Africa/Algiers'
+WSGI_APPLICATION = 'config.wsgi.application'
