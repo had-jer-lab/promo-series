@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@theme{--color-nuit:#1b1517;--color-velours:#6e1425;--color-creme:#f1e6d6;--color-or:#d4a853;--font-titre:"Bodoni Moda",Georgia,serif;--font-sans:Figtree,system-ui,sans-serif}
+body{@apply bg-nuit text-creme font-sans}
+h1,h2,h3{@apply font-titre}
+.champ{@apply w-full rounded-md border border-creme/25 bg-black/30 p-3 focus:border-or outline-none}
+.btn{@apply inline-block rounded-full bg-or px-6 py-3 font-semibold text-nuit cursor-pointer hover:brightness-110 disabled:opacity-50}
+.btn2{@apply inline-block rounded-full border border-or px-6 py-3 cursor-pointer hover:bg-or/10}

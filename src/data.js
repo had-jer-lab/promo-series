@@ -1,0 +1,6 @@
+// [nom, 'F' ou 'G']
+export const ETUDIANTS = `ABDERRAHIM Aymen Youssouf:G|AMMAR BOUDJELAL Rayane:F|ARBANE Aya:F|BALI Mohammed Ryad:G|BELKHODJA Wissem Chiraz:F|BELLAHA Manel Souad:F|BELMAHI Sara:F|BENMOSTEFA Abdennour:G|BENTIFOUR Fares:G|BEY Iman:F|BOUCHAM Yassamine:F|BOUMAZA Elfadl:G|BOUSSETTINE Issam Eddine:G|BOUZAR Mohammed:G|BOUZIANE Zeyneb:F|BOUZOUINA Meryem:F|BRAHIMI Manel:F|DAOUD Douaa:F|DERKAOUI Fatima Zohra:F|FELLAH Sarah:F|GUERMOUCHE Bahaeddine:G|HADBI Djamal:G|HADJIOUI Noura:F|HINOUN Meriem:F|ICHOU Omar Abdessamed:G|KARA SLIMANE Rayene Rachid:G|LAHCINE Farah:F|LARABI Wafaa Kawthar:F|MATALLAH Abdessamad:G|OUGHERB Mohammed:G|OULHACI Donia:F|SAFI Asma:F|TOUALA Hadjer:F`.split('|').map(s => s.split(':'))
+export const noms = g => ETUDIANTS.filter(e => !g || e[1] === g).map(e => e[0])
+export const ROLES = [['creator_name','Nom de la créatrice'],['heroine',"L'héroïne",'F'],['hero','Le héros ❤️','G'],['villain','Le méchant 😈'],['best_friend','La meilleure amie','F'],['traitor','La trahison 💔']]
+export const LIEUX = ["À l'université 🎓","Dans le palais d'une famille riche 🏰","Dans une ville turque 🇹🇷","Dans un monde imaginaire ✨","Autre"]
+export const GENRES = ["Romance et comédie 😂❤️","Drame et trahison 💔","Mystère et vengeance 🔥","Tout mélangé 🤡"]
