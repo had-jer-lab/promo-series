@@ -9,3 +9,26 @@ h1,h2,h3{@apply font-titre}
 .champ{@apply w-full rounded-md border border-creme/25 bg-black/30 p-3 focus:border-or outline-none}
 .btn{@apply inline-block rounded-full bg-or px-6 py-3 font-semibold text-nuit cursor-pointer hover:brightness-110 disabled:opacity-50}
 .btn2{@apply inline-block rounded-full border border-or px-6 py-3 cursor-pointer hover:bg-or/10}
+
+html,body,#root{max-width:100%;overflow-x:hidden}
+body{margin:0}
+
+@media (max-width:639px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  #root{min-width:0}
+  .grid{min-width:0}
+  .grid > *{min-width:0}
+  article,.champ,nav,dl,dd,p,h1,h2,h3{max-width:100%;overflow-wrap:anywhere}
+  article{min-width:0}
+  .btn,.btn2{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;text-align:center}
+  article > .btn,article > .btn2{width:100%}
+  section.mb-12 > div.flex{width:100%}
+  section.mb-12 > div.flex > .btn,section.mb-12 > div.flex > .btn2{max-width:100%}
+}
+
+@media (max-width:479px){
+  section.mb-12 > div.flex{flex-direction:column;align-items:stretch}
+  section.mb-12 > div.flex > .btn,section.mb-12 > div.flex > .btn2{width:100%}
+  nav{align-items:center}
+  nav > div:last-child{margin-inline-start:auto}
+}
