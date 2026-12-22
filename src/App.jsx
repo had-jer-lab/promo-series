@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react'
 import {api} from './api'
 import {ROLES,GENRES} from './data'
 import Creer from './Creer'
+import Extras, {lireCle} from './Extras'
 
 const date = d => new Date(d).toLocaleDateString('fr-FR',{dateStyle:'long'})
 const lire = k => { try { return localStorage.getItem(k) } catch { return null } }
@@ -21,7 +22,7 @@ const Grille = ({liste}) => liste.length
   ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{liste.map(s => <Carte key={s.id} s={s}/>)}</div>
   : <p>Aucune série ici pour le moment. <a className="underline" href="#/creer">Écrire la première</a></p>
 
-function Detail({s}) {
+function Detail({s,charger}) {
   const [likes,setLikes] = useState(s.likes)
   const [aime,setAime] = useState(!!lire('like'+s.id))
   const [msg,setMsg] = useState('')
@@ -55,6 +56,7 @@ function Detail({s}) {
       <button className="btn2" onClick={signaler}>Signaler</button>
     </div>
     <p role="status" className="mt-3">{msg}</p>
+    <Extras s={s} onChange={charger}/>
   </article>
 }
 
@@ -77,6 +79,13 @@ export default function App() {
   const attente = <p>{erreur || 'Chargement…'}</p>
   let page
   if (route === '#/creer') page = <Creer/>
+  else if (route.startsWith('#/suite/')) {
+    const s = series?.find(x => x.id === route.slice(8))
+    page = s ? <>
+      {lireCle(s.id) && <div className="mx-auto max-w-2xl"><p className="mb-2">Relis les votes de tes lectrices avant d'écrire :</p><Extras s={s} onChange={charger}/></div>}
+      <Creer key={route} parent={s}/>
+    </> : attente
+  }
   else if (route === '#/series') {
     const t = q.toLowerCase()
     page = !series ? attente : <>
@@ -91,7 +100,7 @@ export default function App() {
     </>
   } else if (route.startsWith('#/serie/')) {
     const s = series?.find(x => x.id === route.slice(8))
-    page = !series ? attente : s ? <Detail key={s.id} s={s}/> : <p>Série introuvable ou encore en chargement. <a href="#/series" className="underline">Retour aux séries</a></p>
+    page = !series ? attente : s ? <Detail key={s.id} s={s} charger={charger}/> : <p>Série introuvable ou encore en chargement. <a href="#/series" className="underline">Retour aux séries</a></p>
   } else page = <>
     <section className="mb-12 border-y-4 border-double border-or py-14 text-center">
       <h1 className="text-5xl sm:text-7xl">PROMO SERIES</h1>

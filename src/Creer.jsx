@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {api} from './api'
 import {ROLES,LIEUX,GENRES,noms} from './data'
+import Roue from './Roue'
 
 const simple = s => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
 
@@ -19,8 +20,9 @@ function Choix({label,liste,value,onChange}) {
   </label>
 }
 
-export default function Creer() {
-  const [f,setF] = useState({})
+export default function Creer({parent}) {
+  const [f,setF] = useState(() => !parent ? {} : {...Object.fromEntries(ROLES.slice(1).map(([k]) => [k,parent[k]])),
+    lieu:LIEUX.includes(parent.location) ? parent.location : 'Autre', autre:parent.location, genre:parent.genre})
   const [msg,setMsg] = useState('')
   const [confirmer,setConfirmer] = useState(false)
   const [envoi,setEnvoi] = useState(false)
@@ -43,7 +45,8 @@ export default function Creer() {
     setEnvoi(true)
     const s = Object.fromEntries(ROLES.map(([k]) => [k,f[k]]))
     try {
-      const {id} = await api('', {...s,code:f.code.trim(),title:f.title.trim(),location:lieu,genre:f.genre,story:f.story.trim()})
+      const {id,cle} = await api('publier/', {...s,parent:parent?.id,anonymous:f.anonymous,sentence:f.sentence,code:f.code.trim(),title:f.title.trim(),location:lieu,genre:f.genre,story:f.story.trim()})
+      try { localStorage.setItem('cle'+id,cle) } catch { alert("Note ta clé d'auteure : "+cle) }
       location.hash = '#/serie/' + id
     } catch (e) { setMsg(e.message); setEnvoi(false) }
   }
@@ -51,13 +54,17 @@ export default function Creer() {
     <select className="champ" {...champ(k)}><option value="">Choisir…</option>{opts.map(o => <option key={o}>{o}</option>)}</select></label>
 
   return <form onSubmit={verifier} className="mx-auto max-w-2xl space-y-5">
-    <h1 className="text-4xl">Créer ma série 🎬</h1>
+    <h1 className="text-4xl">{parent ? 'Écrire la suite 🎬' : 'Créer ma série 🎬'}</h1>
+    {parent && <p>Suite de <a className="underline" href={'#/serie/'+parent.id}>{parent.title}</a>. <a className="underline" href="#/creer">Commencer plutôt une nouvelle histoire</a></p>}
+    <Roue onTirage={t => { setF(x => ({...x,...t})); setConfirmer(false) }}/>
     <div className="grid gap-4 sm:grid-cols-2">{ROLES.map(([k,l,g]) => <Choix key={k} label={l} liste={noms(g)} value={f[k] || ''} onChange={set(k)}/>)}</div>
     {select('lieu',"Lieu de l'histoire",LIEUX)}
     {f.lieu === 'Autre' && <input className="champ" aria-label="Autre lieu" placeholder="Quel lieu ?" maxLength={100} {...champ('autre')}/>}
-    {select('genre','Genre de la série',GENRES)}
+    {select('genre','Genre de la série',!f.genre || GENRES.includes(f.genre) ? GENRES : [...GENRES,f.genre])}
     <label className="block">Titre de la série *<input className="champ" maxLength={100} {...champ('title')}/></label>
     <label className="block">L'histoire *<textarea className="champ min-h-72" maxLength={50000} placeholder="Il était une fois... Raconte-nous ton histoire !" {...champ('story')}/></label>
+    <p className="text-sm">Tu peux finir sur un suspense pour donner envie d'écrire la suite.</p>
+    <label className="flex gap-2"><input type="checkbox" checked={!!f.anonymous} onChange={e => set('anonymous')(e.target.checked)}/>Cacher mon nom (jeu « Devine l'auteure »)</label>
     <label className="block">Code de la promo *<input type="password" className="champ" {...champ('code')}/></label>
     <p className="text-sm">Fiction pour s'amuser : pas d'humiliation, de rumeurs ni de vie privée. Demande l'accord des personnes citées.</p>
     <p role="alert" className="text-or">{msg}</p>

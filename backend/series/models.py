@@ -22,3 +22,23 @@ class Serie(models.Model):
 class Signalement(models.Model):
     serie = models.ForeignKey(Serie, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
+
+class Extra(models.Model):
+    serie = models.OneToOneField(Serie, on_delete=models.CASCADE, primary_key=True)
+    key_hash = models.CharField(max_length=64)
+    secret_author = models.CharField(max_length=60, blank=True)
+    guessing_open = models.BooleanField(default=True)
+    parent = models.ForeignKey(Serie, null=True, blank=True, on_delete=models.SET_NULL, related_name='suites')
+    number = models.PositiveIntegerField(default=1)
+    sentence = models.CharField(max_length=200, blank=True)
+    question = models.CharField(max_length=200, blank=True)
+    choices = models.JSONField(default=list, blank=True)
+
+class Vote(models.Model):
+    serie = models.ForeignKey(Serie, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=1)  # g = auteure, p = fin
+    voter = models.CharField(max_length=64)
+    choice = models.CharField(max_length=100)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['serie', 'kind', 'voter'], name='un_vote')]
