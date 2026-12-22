@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://promo-series.vercel.app/api/$1"
+    }
+  ]
+}
