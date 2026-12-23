@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
-from .models import Extra, Serie, Vote
+from .models import Extra, Serie, Vote, GameSubmission
 from .noms import NOMS
 from .views import erreur, series
 
@@ -96,6 +96,42 @@ def extras(request, pk):
          'sentence': x.sentence if x else '', 'anonyme': bool(x and x.secret_author), 'cache': cache,
          'ouvert': bool(x and x.guessing_open), 'question': x.question if x else '',
          'choices': x.choices if x else [], 'mes': mes}
-    if auteure:
-        r['devinettes'], r['resultats'] = compter(s, 'g'), compter(s, 'p')
+    r['devinettes'] = compter(s, 'g')
+    r['resultats'] = compter(s, 'p')
     return JsonResponse(r)
+
+@csrf_exempt
+@require_POST
+def game_submissions(request):
+    try:
+        data = json.loads(request.body)
+    except (ValueError, TypeError):
+        return erreur('Demande invalide.')
+    if data.get('action') == 'list':
+        rows = GameSubmission.objects.order_by('-created_at')
+        kind = data.get('kind')
+        if kind not in ('c', 'f'):
+            return erreur('Jeu invalide.')
+        return JsonResponse([{'id': row.pk, 'kind': row.kind, 'first_person': row.first_person,
+            'second_person': row.second_person, 'common': row.common, 'personality': row.personality,
+            'future': row.future, 'submitter': 'Anonymous' if row.anonymous else row.submitter}
+            for row in rows.filter(kind=kind)], safe=False)
+    kind = data.get('kind')
+    first = str(data.get('first_person', '')).strip()
+    second = str(data.get('second_person', '')).strip()
+    submitter = str(data.get('submitter', '')).strip()
+    common = str(data.get('common', '')).strip()
+    personality = str(data.get('personality', '')).strip()
+    future = str(data.get('future', '')).strip()
+    if kind == 'c':
+        valid = first in NOMS and NOMS[first] == 'G' and second in NOMS and NOMS[second] == 'F' and len(common) <= 1000
+    elif kind == 'f':
+        valid = first in NOMS and NOMS[first] == 'F' and bool(personality) and bool(future) and len(personality) <= 1000 and len(future) <= 1000
+    else:
+        valid = False
+    if not valid or not submitter or len(submitter) > 60 or len(common) > 1000 or len(personality) > 1000 or len(future) > 1000:
+        return erreur('Vérifie les champs du formulaire.')
+    row = GameSubmission.objects.create(kind=kind, first_person=first, second_person=second,
+        common=common, personality=personality, future=future, submitter=submitter,
+        anonymous=bool(data.get('anonymous')))
+    return JsonResponse({'id': row.pk}, status=201)

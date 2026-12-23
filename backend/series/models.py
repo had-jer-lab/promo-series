@@ -42,3 +42,14 @@ class Vote(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['serie', 'kind', 'voter'], name='un_vote')]
+
+class GameSubmission(models.Model):
+    kind = models.CharField(max_length=1)  # c = characters, f = five years
+    first_person = models.CharField(max_length=60)
+    second_person = models.CharField(max_length=60, blank=True)
+    common = models.TextField(blank=True, max_length=1000)
+    personality = models.TextField(blank=True, max_length=1000)
+    future = models.TextField(max_length=1000, blank=True)
+    submitter = models.CharField(max_length=60, blank=True)
+    anonymous = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)

@@ -64,6 +64,7 @@ export default function Extras({s,onChange}) {
       {d.auteure && <Scores liste={d.resultats} ar={ar}/>}
     </div>}
 
+    {d.resultats && d.cache && <div className={bloc}><h2 className="text-2xl">{ar?'نتائج تخمين الكاتبة':'Résultats de Devine l’auteure'}</h2><Scores liste={d.resultats} ar={ar}/></div>}
     {d.auteure ? <div className={bloc}>
       <h2 className="text-2xl">{ar?'مساحة الكاتبة':'Espace auteure'}</h2>
       <p className="text-sm break-all">{ar?'مفتاحك السري :':'Ta clé secrète :'} <strong>{cle}</strong>. {ar?'سجليه: لا يمكن استرجاعه. لا تشاركيه.':'Note-la : elle ne peut pas être retrouvée. Ne la partage pas.'}</p>
